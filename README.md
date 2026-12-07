@@ -3,7 +3,7 @@
 UAS Pemrograman Berorientasi Objek (PBO) 2026 - Studi Kasus 07 SmartCost
 Program Studi Teknik Informatika, Universitas Negeri Padang
 Dosen pengampu: Drs. Denny Kurniadi, M.Kom.
----
+
 ## Anggota
 | Nama | NIM | Peran |
 | --- | --- | --- |
@@ -37,5 +37,5 @@ Folder bernomor mengikuti struktur pengumpulan UAS (01-05), sehingga ZIP akhir c
 | docs | Catatan desain, diagram (UML, ERD, flowchart), catatan penggunaan AI |
 
 ## Aturan repo
-gunakan branch*wip* sebagai lokasi kerja, jangan push langsung di branch*main*.
+gunakan branch *wip* sebagai lokasi kerja, jangan push langsung di branch *main*.
 Panduan kerja tim ada di `docs/PEMBAGIAN_TUGAS.md`.
