@@ -7,17 +7,17 @@ package com.smartcost.model;
 public class User {
     private int id;
     private String username;
-    private String passwordHash;
+    private String password;
     private String nama;
     private String role; // 'ADMIN' atau 'PEMILIK'
 
     public User() {
     }
 
-    public User(int id, String username, String passwordHash, String nama, String role) {
+    public User(int id, String username, String password, String nama, String role) {
         this.id = id;
         this.username = username;
-        this.passwordHash = passwordHash;
+        this.password = password;
         this.nama = nama;
         this.role = role;
     }
@@ -38,12 +38,12 @@ public class User {
         this.username = username;
     }
 
-    public String getPasswordHash() {
-        return passwordHash;
+    public String getPassword() {
+        return password;
     }
 
-    public void setPasswordHash(String passwordHash) {
-        this.passwordHash = passwordHash;
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public String getNama() {

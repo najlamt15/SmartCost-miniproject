@@ -25,7 +25,7 @@ public class UserDAO {
                 return null;
             }
 
-            if (!PasswordUtil.verifyPassword(plainPassword, user.getPasswordHash())) {
+            if (!PasswordUtil.verifyPassword(plainPassword, user.getPassword())) {
                 return null;
             }
 
@@ -34,7 +34,7 @@ public class UserDAO {
 
 
     public User cariByUsername(String username) throws SQLException {
-        String sql = "SELECT id, username, password_hash, nama, role " +
+        String sql = "SELECT id, username, password, nama, role " +
                      "FROM users WHERE username = ?";
 
         try (Connection conn = Koneksi.getConnection();
@@ -52,7 +52,7 @@ public class UserDAO {
     }
 
     public List<User> ambilSemua() throws SQLException {
-        String sql = "SELECT id, username, password_hash, nama, role " +
+        String sql = "SELECT id, username, password, nama, role " +
                      "FROM users ORDER BY id ASC";
         List<User> daftarUser = new ArrayList<>();
 
@@ -71,7 +71,7 @@ public class UserDAO {
         User user = new User();
         user.setId(rs.getInt("id"));
         user.setUsername(rs.getString("username"));
-        user.setPasswordHash(rs.getString("password_hash"));
+        user.setPassword(rs.getString("password"));
         user.setNama(rs.getString("nama"));
         user.setRole(rs.getString("role"));
         return user;
