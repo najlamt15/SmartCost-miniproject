@@ -12,7 +12,6 @@
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
-    <!-- Versi di bawah adalah titik awal; cek versi terbaru di Maven Central sebelum dipakai -->
     <dependencies>
         <dependency>
             <groupId>com.mysql</groupId>
@@ -33,6 +32,11 @@
             <groupId>org.mindrot</groupId>
             <artifactId>jbcrypt</artifactId>
             <version>0.4</version>
+        </dependency>
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>3.5.4</version>
         </dependency>
     </dependencies>
 </project>
