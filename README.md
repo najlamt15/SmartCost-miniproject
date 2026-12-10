@@ -7,7 +7,7 @@ Dosen pengampu: Drs. Denny Kurniadi, M.Kom.
 ## Anggota
 | Nama | NIM | Peran |
 | --- | --- | --- |
-| Najla Mutiara Thamrin | 25343024 | (isi) |
+| Najla Mutiara Thamrin | 25343024 | A |
 | (isi) | (isi) | (isi) |
 
 > STATUS: DRAFT - sebagian besar folder masih berisi panduan (README.md) tentang apa yang harus diisi.
