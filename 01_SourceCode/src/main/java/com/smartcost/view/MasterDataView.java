@@ -618,15 +618,30 @@ public class MasterDataView {
                 : "-fx-font-size: 12px; -fx-text-fill: #1A6E91; -fx-font-weight: bold;");
     }
 
+    private void attachIcon(Alert alert) {
+        if (alert != null && alert.getDialogPane().getScene() != null
+                && alert.getDialogPane().getScene().getWindow() instanceof javafx.stage.Stage dialogStage) {
+            try (var stream = getClass().getResourceAsStream("/images/SmartCost.png")) {
+                if (stream != null) {
+                    dialogStage.getIcons().add(new javafx.scene.image.Image(stream));
+                }
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
     private void showError(String pesan) {
         Alert alert = new Alert(Alert.AlertType.ERROR, pesan, ButtonType.OK);
         alert.setHeaderText("Terjadi Kesalahan");
+        attachIcon(alert);
         alert.showAndWait();
     }
 
     private boolean confirm(String pesan) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION, pesan, ButtonType.YES, ButtonType.NO);
         alert.setHeaderText("Konfirmasi");
+        attachIcon(alert);
         return alert.showAndWait().orElse(ButtonType.NO) == ButtonType.YES;
     }
+
 }

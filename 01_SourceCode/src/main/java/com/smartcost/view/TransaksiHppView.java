@@ -15,6 +15,7 @@ import com.smartcost.model.PencatatanBiaya;
 import com.smartcost.model.Produk;
 import com.smartcost.model.User;
 import com.smartcost.service.HitungService;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.LocalDate;
@@ -37,12 +38,14 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 
 public class TransaksiHppView {
 
@@ -396,9 +399,24 @@ public class TransaksiHppView {
                 : "-fx-font-size: 12px; -fx-text-fill: #1A6E91; -fx-font-weight: bold;");
     }
 
+    private void attachIcon(Alert alert) {
+        if (alert == null || alert.getDialogPane().getScene() == null) {
+            return;
+        }
+        if (alert.getDialogPane().getScene().getWindow() instanceof Stage dialogStage) {
+            try (InputStream stream = getClass().getResourceAsStream("/images/SmartCost.png")) {
+                if (stream != null) {
+                    dialogStage.getIcons().add(new Image(stream));
+                }
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
     private void showError(String pesan) {
         Alert alert = new Alert(Alert.AlertType.ERROR, pesan, ButtonType.OK);
         alert.setHeaderText("Terjadi Kesalahan");
+        attachIcon(alert);
         alert.showAndWait();
     }
 

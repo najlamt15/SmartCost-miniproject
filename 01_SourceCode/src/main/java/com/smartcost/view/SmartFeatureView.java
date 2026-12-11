@@ -19,6 +19,7 @@ import com.smartcost.service.AnalisisService;
 import com.smartcost.strategi.MarkupStrategi;
 import com.smartcost.strategi.StrategiHarga;
 import com.smartcost.strategi.TargetMarginStrategi;
+import java.io.InputStream;
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -36,12 +37,14 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 
 public class SmartFeatureView {
 
@@ -391,6 +394,7 @@ public class SmartFeatureView {
             setStatus("Hasil simulasi berhasil disimpan ke riwayat database.", false);
             Alert info = new Alert(Alert.AlertType.INFORMATION, "Hasil simulasi berhasil disimpan ke database!", ButtonType.OK);
             info.setHeaderText("Berhasil");
+            attachIcon(info);
             info.showAndWait();
         } catch (Exception ex) {
             setStatus("Gagal menyimpan riwayat: " + ex.getMessage(), true);
@@ -405,9 +409,24 @@ public class SmartFeatureView {
                 : "-fx-font-size: 12px; -fx-text-fill: #1A6E91; -fx-font-weight: bold;");
     }
 
+    private void attachIcon(Alert alert) {
+        if (alert == null || alert.getDialogPane().getScene() == null) {
+            return;
+        }
+        if (alert.getDialogPane().getScene().getWindow() instanceof Stage dialogStage) {
+            try (InputStream stream = getClass().getResourceAsStream("/images/SmartCost.png")) {
+                if (stream != null) {
+                    dialogStage.getIcons().add(new Image(stream));
+                }
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
     private void showError(String pesan) {
         Alert alert = new Alert(Alert.AlertType.ERROR, pesan, ButtonType.OK);
         alert.setHeaderText("Terjadi Kesalahan");
+        attachIcon(alert);
         alert.showAndWait();
     }
 }

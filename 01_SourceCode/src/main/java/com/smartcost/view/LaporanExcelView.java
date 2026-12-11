@@ -12,6 +12,7 @@ import com.smartcost.service.LaporanService;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.application.Platform;
@@ -29,10 +30,12 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.image.Image;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
+import javafx.stage.Stage;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
@@ -376,15 +379,31 @@ public class LaporanExcelView {
                 : "-fx-font-size: 12px; -fx-text-fill: #1A6E91; -fx-font-weight: bold;");
     }
 
+    private void attachIcon(Alert alert) {
+        if (alert == null || alert.getDialogPane().getScene() == null) {
+            return;
+        }
+        if (alert.getDialogPane().getScene().getWindow() instanceof Stage dialogStage) {
+            try (InputStream stream = getClass().getResourceAsStream("/images/SmartCost.png")) {
+                if (stream != null) {
+                    dialogStage.getIcons().add(new Image(stream));
+                }
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
     private void showError(String pesan) {
         Alert alert = new Alert(Alert.AlertType.ERROR, pesan, ButtonType.OK);
         alert.setHeaderText("Terjadi Kesalahan");
+        attachIcon(alert);
         alert.showAndWait();
     }
 
     private void showInfo(String pesan) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION, pesan, ButtonType.OK);
         alert.setHeaderText("Informasi");
+        attachIcon(alert);
         alert.showAndWait();
     }
 

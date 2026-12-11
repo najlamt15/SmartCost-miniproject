@@ -5,9 +5,11 @@
 package com.smartcost.view;
 
 import com.smartcost.model.User;
+import java.io.InputStream;
 import java.net.URL;
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 public class MainApp extends Application {
@@ -32,6 +34,16 @@ public class MainApp extends Application {
         primaryStage.setTitle("SmartCost - Login");
         primaryStage.setScene(mainScene);
         primaryStage.show();
+
+        try (InputStream iconStream = getClass().getResourceAsStream("/images/SmartCost.png")) {
+            if (iconStream != null) {
+                primaryStage.getIcons().add(new Image(iconStream));
+            } else {
+                System.err.println("File SmartCost.png tidak ditemukan di classpath /images/SmartCost.png");
+            }
+        } catch (Exception e) {
+            System.err.println("Gagal memuat logo aplikasi: " + e.getMessage());
+        }
     }
 
     private void showMainApp(User user) {
@@ -41,6 +53,7 @@ public class MainApp extends Application {
         TransaksiHppView transaksiHppView = new TransaksiHppView(user);
         SmartFeatureView smartFeatureView = new SmartFeatureView(user);
         LaporanExcelView laporanExcelView = new LaporanExcelView(user);
+        TentangAplikasiView tentangAplikasiView = new TentangAplikasiView(user);
 
         shell.addMenuItem("Dashboard", () -> {
             dashboardView.muatDataRingkasan();
@@ -64,6 +77,9 @@ public class MainApp extends Application {
             laporanExcelView.muatData();
             shell.setContent(laporanExcelView.getRoot());
         });
+
+        shell.addMenuItem("Tentang Aplikasi", () ->
+                shell.setContent(tentangAplikasiView.getRoot()));
 
         // Tampilkan halaman pertama secara default
         shell.setContent(dashboardView.getRoot());

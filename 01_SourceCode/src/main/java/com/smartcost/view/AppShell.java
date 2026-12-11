@@ -5,18 +5,27 @@
 package com.smartcost.view;
 
 import com.smartcost.model.User;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 
 public class AppShell {
 
@@ -84,13 +93,27 @@ public class AppShell {
         this.root = new BorderPane();
         this.root.setStyle("-fx-background-color: #F4F8FB;");
 
-        // Header info user di sidebar
+        // Logo + judul di baris atas, lalu info user di bawahnya
+        ImageView sidebarLogo = new ImageView();
+        try (InputStream stream = getClass().getResourceAsStream("/images/SmartCost.png")) {
+            if (stream != null) {
+                sidebarLogo.setImage(new Image(stream));
+                sidebarLogo.setFitWidth(56); // Bisa diubah ke 60 atau 64 kalau mau lebih besar lagi
+                sidebarLogo.setPreserveRatio(true);
+                sidebarLogo.setSmooth(true);
+            }
+        } catch (Exception ignored) {
+        }
+
         Label lblBrand = new Label("SMARTCOST");
         lblBrand.setStyle(
                 "-fx-text-fill: #FFFFFF;"
                 + "-fx-font-size: 18px;"
                 + "-fx-font-weight: bold;"
         );
+
+        HBox brandRow = new HBox(10, sidebarLogo, lblBrand);
+        brandRow.setAlignment(Pos.CENTER_LEFT);
 
         String namaUser = (currentUser != null && currentUser.getNama() != null)
                 ? currentUser.getNama() : "Pengguna";
@@ -105,8 +128,8 @@ public class AppShell {
         );
         lblUser.setWrapText(true);
 
-        VBox userBox = new VBox(4, lblBrand, lblUser);
-        userBox.setPadding(new Insets(0, 0, 10, 4));
+        VBox userBox = new VBox(6, brandRow, lblUser);
+        userBox.setPadding(new Insets(0, 0, 10, 2));
 
         Separator topDivider = new Separator();
         topDivider.setStyle("-fx-background-color: rgba(159, 231, 245, 0.18);");
@@ -127,11 +150,7 @@ public class AppShell {
         btnLogout.setStyle(STYLE_LOGOUT_NORMAL);
         btnLogout.setOnMouseEntered(e -> btnLogout.setStyle(STYLE_LOGOUT_HOVER));
         btnLogout.setOnMouseExited(e -> btnLogout.setStyle(STYLE_LOGOUT_NORMAL));
-        btnLogout.setOnAction(e -> {
-            if (this.onLogout != null) {
-                this.onLogout.run();
-            }
-        });
+        btnLogout.setOnAction(e -> handleLogout(btnLogout));
 
         VBox sidebar = new VBox(
                 10,
@@ -151,6 +170,20 @@ public class AppShell {
         );
 
         root.setLeft(sidebar);
+    }
+
+    public static void applyAppIcon(Alert alert) {
+        if (alert == null || alert.getDialogPane().getScene() == null) {
+            return;
+        }
+        if (alert.getDialogPane().getScene().getWindow() instanceof Stage dialogStage) {
+            try (InputStream stream = AppShell.class.getResourceAsStream("/images/SmartCost.png")) {
+                if (stream != null) {
+                    dialogStage.getIcons().add(new Image(stream));
+                }
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     public void addMenuItem(String label, Runnable onSelect) {
@@ -189,6 +222,29 @@ public class AppShell {
         this.activeButton = active;
         for (Button btn : menuButtons) {
             btn.setStyle(btn == active ? STYLE_ACTIVE : STYLE_NORMAL);
+        }
+    }
+
+    private void handleLogout(Button sourceButton) {
+        Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmAlert.setTitle("Konfirmasi Logout");
+        confirmAlert.setHeaderText("Keluar dari SmartCost?");
+        confirmAlert.setContentText("Apakah Anda yakin ingin keluar dari sesi saat ini?");
+
+        if (sourceButton.getScene() != null && sourceButton.getScene().getWindow() != null) {
+            confirmAlert.initOwner(sourceButton.getScene().getWindow());
+        }
+
+        ButtonType btnYa = new ButtonType("Ya, Logout", ButtonBar.ButtonData.OK_DONE);
+        ButtonType btnBatal = new ButtonType("Batal", ButtonBar.ButtonData.CANCEL_CLOSE);
+        confirmAlert.getButtonTypes().setAll(btnYa, btnBatal);
+
+        applyAppIcon(confirmAlert);
+        Optional<ButtonType> pilihan = confirmAlert.showAndWait();
+        if (pilihan.isPresent() && pilihan.get() == btnYa) {
+            if (this.onLogout != null) {
+                this.onLogout.run();
+            }
         }
     }
 

@@ -4,7 +4,6 @@
  */
 package com.smartcost.view;
 
-import com.smartcost.util.PasswordUtil;
 import com.smartcost.model.User;
 import com.smartcost.service.AuthService;
 import javafx.geometry.Insets;
@@ -17,6 +16,9 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import java.util.function.Consumer;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 
 public class LoginView {
 
@@ -30,13 +32,27 @@ public class LoginView {
     private Consumer<User> onLoginSuccess;
 
     public LoginView() {
+        ImageView logoView = new ImageView();
+        try (var stream = getClass().getResourceAsStream("/images/SmartCost.png")) {
+            if (stream != null) {
+                logoView.setImage(new Image(stream));
+                logoView.setFitWidth(56); // Pas untuk sejajar dengan tinggi 2 baris teks
+                logoView.setPreserveRatio(true);
+                logoView.setSmooth(true);
+            }
+        } catch (Exception ignored) {
+        }
+
         Label lblTitle = new Label("SMARTCOST");
         lblTitle.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #19376d;");
 
         Label lblSub = new Label("Sistem Analisis HPP & Profitabilitas UMKM");
         lblSub.setStyle("-fx-font-size: 12px; -fx-text-fill: #646e7d;");
 
-        VBox headerBox = new VBox(4, lblTitle, lblSub);
+        VBox titleBox = new VBox(2, lblTitle, lblSub);
+        titleBox.setAlignment(Pos.CENTER_LEFT);
+
+        HBox headerBox = new HBox(12, logoView, titleBox);
         headerBox.setAlignment(Pos.CENTER);
 
         Label lblUser = new Label("Username");
@@ -127,13 +143,29 @@ public class LoginView {
         }
     }
 
+    private void attachIcon(Alert alert) {
+        if (alert == null || alert.getDialogPane().getScene() == null) {
+            return;
+        }
+        if (alert.getDialogPane().getScene().getWindow() instanceof javafx.stage.Stage dialogStage) {
+            try (var stream = getClass().getResourceAsStream("/images/SmartCost.png")) {
+                if (stream != null) {
+                    dialogStage.getIcons().add(new javafx.scene.image.Image(stream));
+                }
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
     private void showAlert(Alert.AlertType type, String title, String message) {
         Alert alert = new Alert(type);
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);
+        attachIcon(alert);
         alert.showAndWait();
     }
+
 
     public Parent getRoot() {
         return root;
