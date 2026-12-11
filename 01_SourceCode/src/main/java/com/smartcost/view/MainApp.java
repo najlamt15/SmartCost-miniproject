@@ -29,9 +29,10 @@ public class MainApp extends Application {
 
     private void showMainApp(User user) {
         AppShell shell = new AppShell(user, this::showLoginScreen);
+        DashboardView dashboardView = new DashboardView(user);
 
         shell.addMenuItem("Dashboard", () ->
-                shell.setContent(AppShell.createPlaceholder("Dashboard", "Ringkasan HPP & profitabilitas.")));
+                shell.setContent(dashboardView.getRoot()));
 
         shell.addMenuItem("Master Data", () ->
                 shell.setContent(AppShell.createPlaceholder("Master Data", "Kelola data produk, bahan, dan biaya.")));
@@ -46,7 +47,7 @@ public class MainApp extends Application {
                 shell.setContent(AppShell.createPlaceholder("Laporan & Excel", "Ekspor/impor laporan dengan Apache POI.")));
 
         // Tampilkan halaman pertama secara default
-        shell.setContent(AppShell.createPlaceholder("Dashboard", "Ringkasan HPP & profitabilitas."));
+        shell.setContent(dashboardView.getRoot());
 
         mainScene.setRoot(shell.getRoot());
         primaryStage.setTitle("SmartCost - " + user.getNama());
@@ -62,7 +63,3 @@ public class MainApp extends Application {
         launch(args);
     }
 }
-
-
-
-
