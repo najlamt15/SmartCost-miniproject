@@ -117,10 +117,10 @@ CREATE TABLE simulasi_harga (
 -- ==========================================================
 
 -- A. Users (3 data)
-INSERT INTO users (username, password_hash, nama, role) VALUES
-('admin', '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918', 'Admin Sistem SmartCost', 'ADMIN'),
-('pemilik1', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', 'Najla (Pemilik UMKM)', 'PEMILIK'),
-('pemilik2', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', 'Hani (Manajer Operasional)', 'PEMILIK');
+INSERT INTO users (username, password, nama, role) VALUES
+('admin', 'admin123', 'Admin Sistem SmartCost', 'ADMIN'),
+('pemilik1', 'najla123', 'Najla (Pemilik UMKM)', 'PEMILIK'),
+('pemilik2', 'hani1234', 'Hani (Manajer Operasional)', 'PEMILIK');
 
 -- B. Produk (5 data: termasuk Keripik Singkong pedoman hitung manual & 1 produk rugi)
 INSERT INTO produk (kode, nama, satuan, volume_bulanan) VALUES
