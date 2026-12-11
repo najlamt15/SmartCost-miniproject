@@ -17,7 +17,7 @@ Aplikasi desktop Java Swing untuk menghitung HPP, margin, dan titik impas (BEP),
 serta merekomendasikan harga jual dan target penjualan minimum.
 
 ## Teknologi
-Java 17, Maven, Swing (NetBeans), JDBC, MySQL/MariaDB, Apache POI, JFreeChart.
+Java 17, Maven, JavaFX, JDBC, MySQL/MariaDB, Apache POI, JFreeChart.
 
 ## Cara menjalankan
 1. Import `02_Database/database.sql` ke MySQL/MariaDB.
