@@ -5,6 +5,7 @@
 package com.smartcost.view;
 
 import com.smartcost.model.User;
+import java.net.URL;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -22,6 +23,12 @@ public class MainApp extends Application {
         this.loginView.setOnLoginSuccess(this::showMainApp);
 
         mainScene = new Scene(loginView.getRoot(), 1100, 680);
+
+        URL cssUrl = getClass().getResource("/styles/smartcost.css");
+        if (cssUrl != null) {
+            mainScene.getStylesheets().add(cssUrl.toExternalForm());
+        }
+
         primaryStage.setTitle("SmartCost - Login");
         primaryStage.setScene(mainScene);
         primaryStage.show();
@@ -30,21 +37,33 @@ public class MainApp extends Application {
     private void showMainApp(User user) {
         AppShell shell = new AppShell(user, this::showLoginScreen);
         DashboardView dashboardView = new DashboardView(user);
+        MasterDataView masterDataView = new MasterDataView(user);
+        TransaksiHppView transaksiHppView = new TransaksiHppView(user);
+        SmartFeatureView smartFeatureView = new SmartFeatureView(user);
+        LaporanExcelView laporanExcelView = new LaporanExcelView(user);
 
-        shell.addMenuItem("Dashboard", () ->
-                shell.setContent(dashboardView.getRoot()));
+        shell.addMenuItem("Dashboard", () -> {
+            dashboardView.muatDataRingkasan();
+            shell.setContent(dashboardView.getRoot());
+        });
 
         shell.addMenuItem("Master Data", () ->
-                shell.setContent(AppShell.createPlaceholder("Master Data", "Kelola data produk, bahan, dan biaya.")));
+                shell.setContent(masterDataView.getRoot()));
 
-        shell.addMenuItem("Transaksi & HPP", () ->
-                shell.setContent(AppShell.createPlaceholder("Transaksi & HPP", "Pencatatan biaya dan perhitungan HPP.")));
+        shell.addMenuItem("Transaksi & HPP", () -> {
+            transaksiHppView.muatDropdown();
+            shell.setContent(transaksiHppView.getRoot());
+        });
 
-        shell.addMenuItem("Smart Feature", () ->
-                shell.setContent(AppShell.createPlaceholder("Smart Feature", "Simulasi harga dan analisis lanjutan.")));
+        shell.addMenuItem("Smart Feature", () -> {
+            smartFeatureView.muatProduk();
+            shell.setContent(smartFeatureView.getRoot());
+        });
 
-        shell.addMenuItem("Laporan & Excel", () ->
-                shell.setContent(AppShell.createPlaceholder("Laporan & Excel", "Ekspor/impor laporan dengan Apache POI.")));
+        shell.addMenuItem("Laporan & Excel", () -> {
+            laporanExcelView.muatData();
+            shell.setContent(laporanExcelView.getRoot());
+        });
 
         // Tampilkan halaman pertama secara default
         shell.setContent(dashboardView.getRoot());

@@ -1,0 +1,200 @@
+/*
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to edit this template
+*/
+/* 
+    Created on : 11 Dec 2026, 16.00.15
+    Author     : asus
+*/
+.root-dashboard {
+    -fx-background-color: #F3F7F9;
+}
+
+.page-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #022334;
+}
+
+.page-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: #1A6E91;
+}
+
+.btn-refresh {
+    -fx-background-color: #EB7D00;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.btn-refresh:hover {
+    -fx-background-color: #CF6D00;
+}
+
+.kpi-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-color: #B9DCEB;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 12;
+}
+
+.kpi-card-accent {
+    -fx-background-color: #023047;
+    -fx-background-radius: 12;
+    -fx-border-color: #023047;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 12;
+}
+
+.kpi-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1A6E91;
+}
+
+.kpi-title-light {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #A9DCF0;
+}
+
+.kpi-value {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #022334;
+}
+
+.kpi-value-light {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #FFB703;
+}
+
+.kpi-desc {
+    -fx-font-size: 11px;
+    -fx-text-fill: #4B6E82;
+}
+
+.kpi-desc-light {
+    -fx-font-size: 11px;
+    -fx-text-fill: #E8F5FA;
+}
+
+.panel-box {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-color: #CFE4EE;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+}
+
+.section-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #022334;
+}
+
+/* Seri 0 = HPP / Unit, Seri 1 = Harga Jual */
+.default-color0.chart-bar {
+    -fx-bar-fill: #1B7FA8;
+}
+
+.default-color1.chart-bar {
+    -fx-bar-fill: #F49404;
+}
+
+.chart-legend-item-symbol.default-color0 {
+    -fx-background-color: #1B7FA8;
+}
+
+.chart-legend-item-symbol.default-color1 {
+    -fx-background-color: #F49404;
+}
+
+.btn-primary {
+    -fx-background-color: #023047;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-padding: 7 14;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.btn-primary:hover {
+    -fx-background-color: #186485;
+}
+
+.btn-success {
+    -fx-background-color: #1B7FA8;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-padding: 7 14;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.btn-success:hover {
+    -fx-background-color: #146384;
+}
+
+.btn-danger {
+    -fx-background-color: #C44536;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-padding: 7 14;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.btn-danger:hover {
+    -fx-background-color: #A8372A;
+}
+
+.btn-secondary {
+    -fx-background-color: #E3F1F7;
+    -fx-text-fill: #022334;
+    -fx-font-weight: bold;
+    -fx-padding: 7 14;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.btn-secondary:hover {
+    -fx-background-color: #CBE4EF;
+}
+
+.form-bar {
+    -fx-background-color: #F8FBFD;
+    -fx-background-radius: 10;
+    -fx-border-color: #CFE4EE;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+}
+
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: #E6F2F7;
+}
+
+.tab-pane .tab {
+    -fx-background-color: #DCECF3;
+    -fx-background-radius: 8 8 0 0;
+    -fx-padding: 8 16;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: #023047;
+}
+
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+
+.tab-pane .tab .tab-label {
+    -fx-text-fill: #022334;
+    -fx-font-weight: bold;
+}

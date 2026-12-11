@@ -4,7 +4,6 @@
  */
 package com.smartcost.view;
 
-import javafx.collections.ObservableList;
 import com.smartcost.dao.ProdukDAO;
 import com.smartcost.dao.SimulasiDAO;
 import com.smartcost.model.Produk;
@@ -15,15 +14,22 @@ import java.math.RoundingMode;
 import java.sql.SQLException;
 import java.text.NumberFormat;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -48,6 +54,7 @@ public class DashboardView {
     private Label lblRataMargin;
     private Label lblTotalSimulasi;
     private Label lblStatus;
+    private BarChart<String, Number> barChart;
     private TableView<SimulasiRow> tabelSimulasi;
 
     public DashboardView(User currentUser) {
@@ -65,15 +72,16 @@ public class DashboardView {
     private VBox buildView() {
         VBox container = new VBox(18);
         container.setPadding(new Insets(24));
-        container.setStyle("-fx-background-color: #f5f7fb;");
+        container.getStyleClass().add("root-dashboard");
 
+        // Header
         Label titleLabel = new Label("Dashboard");
-        titleLabel.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #102a43;");
+        titleLabel.getStyleClass().add("page-title");
 
         String namaUser = (currentUser != null && currentUser.getNama() != null)
                 ? currentUser.getNama() : "Pengguna";
         Label subtitleLabel = new Label("Ringkasan HPP & profitabilitas — " + namaUser);
-        subtitleLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #486581;");
+        subtitleLabel.getStyleClass().add("page-subtitle");
 
         VBox headerBox = new VBox(4, titleLabel, subtitleLabel);
 
@@ -81,67 +89,95 @@ public class DashboardView {
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         Button refreshBtn = new Button("Refresh Data");
-        refreshBtn.setStyle(
-                "-fx-background-color: #1e3a8a;"
-                + "-fx-text-fill: white;"
-                + "-fx-font-weight: bold;"
-                + "-fx-padding: 8 14;"
-                + "-fx-background-radius: 6;"
-                + "-fx-cursor: hand;"
-        );
+        refreshBtn.getStyleClass().add("btn-refresh");
         refreshBtn.setOnAction(e -> muatDataRingkasan());
 
         HBox topBar = new HBox(12, headerBox, spacer, refreshBtn);
         topBar.setAlignment(Pos.CENTER_LEFT);
 
+        // Kartu Ringkasan (KPI)
         lblTotalProduk = new Label("0");
         lblRataHpp = new Label("Rp 0");
         lblRataMargin = new Label("0,0%");
         lblTotalSimulasi = new Label("0");
 
-        VBox cardProduk = createKpiCard("Total Produk", lblTotalProduk, "Produk terdaftar");
-        VBox cardHpp = createKpiCard("Rata-rata HPP", lblRataHpp, "Dari riwayat simulasi");
-        VBox cardMargin = createKpiCard("Rata-rata Margin", lblRataMargin, "Profitabilitas rata-rata");
-        VBox cardSimulasi = createKpiCard("Simulasi Tersimpan", lblTotalSimulasi, "Riwayat analisis");
+        VBox cardProduk = createKpiCard("Total Produk", lblTotalProduk, "Produk terdaftar", false);
+        VBox cardHpp = createKpiCard("Rata-rata HPP", lblRataHpp, "Dari riwayat simulasi", false);
+        VBox cardMargin = createKpiCard("Rata-rata Margin", lblRataMargin, "Profitabilitas rata-rata", true);
+        VBox cardSimulasi = createKpiCard("Simulasi Tersimpan", lblTotalSimulasi, "Riwayat analisis", false);
 
         HBox kpiRow = new HBox(16, cardProduk, cardHpp, cardMargin, cardSimulasi);
         kpiRow.getChildren().forEach(node -> HBox.setHgrow(node, Priority.ALWAYS));
 
         lblStatus = new Label("");
-        lblStatus.setStyle("-fx-font-size: 12px; -fx-text-fill: #486581;");
+        lblStatus.setStyle("-fx-font-size: 12px; -fx-text-fill: #053F5C;");
+
+        // Panel Grafik Batang (Kiri)
+        VBox chartCard = new VBox(10);
+        chartCard.setPadding(new Insets(16));
+        chartCard.getStyleClass().add("panel-box");
+
+        Label chartTitle = new Label("Perbandingan HPP vs Harga Jual");
+        chartTitle.getStyleClass().add("section-title");
+
+        barChart = buildBarChart();
+        VBox.setVgrow(barChart, Priority.ALWAYS);
+        chartCard.getChildren().addAll(chartTitle, barChart);
+
+        // Panel Tabel Riwayat (Kanan)
+        VBox tableCard = new VBox(10);
+        tableCard.setPadding(new Insets(16));
+        tableCard.getStyleClass().add("panel-box");
 
         Label tableTitle = new Label("Riwayat Simulasi Terakhir");
-        tableTitle.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #102a43;");
+        tableTitle.getStyleClass().add("section-title");
 
         tabelSimulasi = buildTabelSimulasi();
         VBox.setVgrow(tabelSimulasi, Priority.ALWAYS);
+        tableCard.getChildren().addAll(tableTitle, tabelSimulasi);
 
-        container.getChildren().addAll(topBar, kpiRow, lblStatus, tableTitle, tabelSimulasi);
+        HBox contentRow = new HBox(16, chartCard, tableCard);
+        HBox.setHgrow(chartCard, Priority.ALWAYS);
+        HBox.setHgrow(tableCard, Priority.ALWAYS);
+        chartCard.setPrefWidth(430);
+        tableCard.setPrefWidth(520);
+        VBox.setVgrow(contentRow, Priority.ALWAYS);
+
+        container.getChildren().addAll(topBar, kpiRow, lblStatus, contentRow);
         return container;
     }
 
-    private VBox createKpiCard(String judul, Label nilaiLabel, String keterangan) {
+    private VBox createKpiCard(String judul, Label nilaiLabel, String keterangan, boolean accent) {
         VBox card = new VBox(6);
         card.setPadding(new Insets(16));
-        card.setStyle(
-                "-fx-background-color: #ffffff;"
-                + "-fx-background-radius: 10;"
-                + "-fx-border-color: #d9e2ec;"
-                + "-fx-border-radius: 10;"
-        );
+        card.getStyleClass().add(accent ? "kpi-card-accent" : "kpi-card");
 
         Label lblJudul = new Label(judul);
-        lblJudul.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #627d98;");
+        lblJudul.getStyleClass().add(accent ? "kpi-title-light" : "kpi-title");
 
-        nilaiLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #102a43;");
+        nilaiLabel.getStyleClass().add(accent ? "kpi-value-light" : "kpi-value");
 
         Label lblKet = new Label(keterangan);
-        lblKet.setStyle("-fx-font-size: 11px; -fx-text-fill: #829ab1;");
+        lblKet.getStyleClass().add(accent ? "kpi-desc-light" : "kpi-desc");
 
         card.getChildren().addAll(lblJudul, nilaiLabel, lblKet);
         return card;
     }
 
+    private BarChart<String, Number> buildBarChart() {
+        CategoryAxis xAxis = new CategoryAxis();
+        xAxis.setLabel("Simulasi / Produk");
+
+        NumberAxis yAxis = new NumberAxis();
+        yAxis.setLabel("Rupiah (Rp)");
+
+        BarChart<String, Number> chart = new BarChart<>(xAxis, yAxis);
+        chart.setLegendVisible(true);
+        chart.setAnimated(false);
+        return chart;
+    }
+
+    @SuppressWarnings("unchecked")
     private TableView<SimulasiRow> buildTabelSimulasi() {
         TableView<SimulasiRow> table = new TableView<>();
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
@@ -169,6 +205,7 @@ public class DashboardView {
         return table;
     }
 
+    @SuppressWarnings("unchecked")
     public void muatDataRingkasan() {
         try {
             List<Produk> daftarProduk = produkDAO.ambilSemua();
@@ -184,11 +221,34 @@ public class DashboardView {
             int countMargin = 0;
 
             Map<Integer, String> namaProdukById = new HashMap<>();
+            Map<Integer, String> kodeProdukById = new HashMap<>();
             for (Produk p : daftarProduk) {
                 namaProdukById.put(p.getId(), p.getKode() + " - " + p.getNama());
+                kodeProdukById.put(p.getId(), p.getKode());
             }
 
             ObservableList<SimulasiRow> rows = FXCollections.observableArrayList();
+            XYChart.Series<String, Number> seriesHpp = new XYChart.Series<>();
+            seriesHpp.setName("HPP / Unit");
+
+            XYChart.Series<String, Number> seriesHarga = new XYChart.Series<>();
+            seriesHarga.setName("Harga Jual");
+
+            // Ambil maksimal 6 simulasi terbaru agar grafik tetap rapi dan mudah dibaca
+            int batasChart = Math.min(6, riwayatSimulasi.size());
+            List<SimulasiHarga> cuplikanChart = new ArrayList<>(riwayatSimulasi.subList(0, batasChart));
+            Collections.reverse(cuplikanChart);
+
+            for (SimulasiHarga s : cuplikanChart) {
+                String label = kodeProdukById.getOrDefault(s.getProdukId(), "P-" + s.getProdukId())
+                        + " #" + s.getId();
+                double hppVal = (s.getHpp() != null) ? s.getHpp().doubleValue() : 0.0;
+                double hargaVal = (s.getHargaJual() != null) ? s.getHargaJual().doubleValue() : 0.0;
+
+                seriesHpp.getData().add(new XYChart.Data<>(label, hppVal));
+                seriesHarga.getData().add(new XYChart.Data<>(label, hargaVal));
+            }
+
             for (SimulasiHarga s : riwayatSimulasi) {
                 if (s.getHpp() != null) {
                     totalHpp = totalHpp.add(s.getHpp());
@@ -227,10 +287,12 @@ public class DashboardView {
             lblTotalSimulasi.setText(String.valueOf(totalSimulasi));
             tabelSimulasi.setItems(rows);
 
-            lblStatus.setStyle("-fx-font-size: 12px; -fx-text-fill: #2f855a;");
-            lblStatus.setText("Data ringkasan berhasil dimuat dari database.");
+            barChart.getData().setAll(seriesHpp, seriesHarga);
+
+            lblStatus.setStyle("-fx-font-size: 12px; -fx-text-fill: #429EBD; -fx-font-weight: bold;");
+            lblStatus.setText("Data ringkasan & grafik berhasil dimuat dari database.");
         } catch (SQLException ex) {
-            lblStatus.setStyle("-fx-font-size: 12px; -fx-text-fill: #c53030;");
+            lblStatus.setStyle("-fx-font-size: 12px; -fx-text-fill: #c53030; -fx-font-weight: bold;");
             lblStatus.setText("Gagal memuat data dashboard: " + ex.getMessage());
         }
     }
