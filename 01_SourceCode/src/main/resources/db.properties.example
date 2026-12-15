@@ -1,0 +1,4 @@
+# Salin menjadi db.properties (tidak di-commit) lalu isi sesuai komputer masing-masing
+db.url=jdbc:mysql://localhost:3306/db_smartcost
+db.user=root
+db.password=

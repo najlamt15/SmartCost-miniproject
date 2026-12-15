@@ -1,0 +1,18 @@
+# Maven / Java
+target/
+*.class
+*.log
+# NetBeans
+nbproject/private/
+nbactions.xml
+build/
+dist/
+# IDE lain
+.idea/
+*.iml
+.vscode/
+# Rahasia lokal (jangan di-commit)
+db.properties
+.env
+# File sementara Office
+~$*
