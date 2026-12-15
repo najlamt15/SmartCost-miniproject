@@ -5,7 +5,6 @@
 package com.smartcost.dao;
 
 import com.smartcost.model.User;
-import com.smartcost.util.PasswordUtil;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -14,27 +13,26 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class UserDAO {
-    
-        public User login(String username, String plainPassword) throws SQLException {
-            if (username == null || username.isBlank() || plainPassword == null || plainPassword.isEmpty()) {
-                return null;
-            }
 
-            User user = cariByUsername(username.trim());
-            if (user == null) {
-                return null;
-            }
-
-            if (!PasswordUtil.verifyPassword(plainPassword, user.getPasswordHash())) {
-                return null;
-            }
-
-            return user;
+    public User login(String username, String plainPassword) throws SQLException {
+        if (username == null || username.isBlank() || plainPassword == null || plainPassword.isEmpty()) {
+            return null;
         }
 
+        User user = cariByUsername(username.trim());
+        if (user == null || user.getPassword() == null) {
+            return null;
+        }
+
+        if (!plainPassword.equals(user.getPassword())) {
+            return null;
+        }
+
+        return user;
+    }
 
     public User cariByUsername(String username) throws SQLException {
-        String sql = "SELECT id, username, password_hash, nama, role " +
+        String sql = "SELECT id, username, password, nama, role " +
                      "FROM users WHERE username = ?";
 
         try (Connection conn = Koneksi.getConnection();
@@ -52,7 +50,7 @@ public class UserDAO {
     }
 
     public List<User> ambilSemua() throws SQLException {
-        String sql = "SELECT id, username, password_hash, nama, role " +
+        String sql = "SELECT id, username, password, nama, role " +
                      "FROM users ORDER BY id ASC";
         List<User> daftarUser = new ArrayList<>();
 
@@ -71,10 +69,11 @@ public class UserDAO {
         User user = new User();
         user.setId(rs.getInt("id"));
         user.setUsername(rs.getString("username"));
-        user.setPasswordHash(rs.getString("password_hash"));
+        user.setPassword(rs.getString("password"));
         user.setNama(rs.getString("nama"));
         user.setRole(rs.getString("role"));
         return user;
     }
 }
+
 
