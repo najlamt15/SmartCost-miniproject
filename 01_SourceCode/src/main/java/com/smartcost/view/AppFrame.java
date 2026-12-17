@@ -5,6 +5,7 @@
 package com.smartcost.view;
 
 import com.smartcost.model.User;
+import com.smartcost.util.UITheme;
 import java.awt.*;
 import java.net.URL;
 import java.util.HashMap;
@@ -169,8 +170,14 @@ public class AppFrame extends javax.swing.JFrame {
 
         sidebar.add(Box.createVerticalGlue());
 
-        JButton btnLogout = com.smartcost.util.UITheme.createNavButton("Keluar (Logout)", false, e -> konfirmasiLogout());
-        btnLogout.setBackground(new Color(180, 45, 45));
+        JButton btnLogout = new JButton("Keluar (Logout)");
+        UITheme.styleButton(btnLogout, new Color(180, 45, 45), UITheme.createActionIcon(UITheme.ActionIconType.LOGOUT));
+        btnLogout.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        btnLogout.setAlignmentX(Component.LEFT_ALIGNMENT);
+        btnLogout.setHorizontalAlignment(SwingConstants.LEFT);
+        btnLogout.setBorder(new EmptyBorder(9, 14, 9, 14));
+        btnLogout.addActionListener(e -> konfirmasiLogout());
+
         sidebar.add(btnLogout);
 
         return sidebar;

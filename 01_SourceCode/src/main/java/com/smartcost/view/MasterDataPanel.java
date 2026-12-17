@@ -12,25 +12,27 @@ import com.smartcost.model.BahanBaku;
 import com.smartcost.model.KomponenBiaya;
 import com.smartcost.model.Produk;
 import com.smartcost.model.TenagaKerja;
+import com.smartcost.util.UITheme;
 import java.awt.*;
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import javax.swing.*;
+import javax.swing.border.AbstractBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 
 public class MasterDataPanel extends JPanel {
 
-    private static final Color COLOR_NAVY = new Color(19, 78, 120);
-    private static final Color COLOR_TEAL = new Color(20, 143, 154);
-    private static final Color COLOR_GOLD = new Color(217, 155, 38);
+    private static final Color COLOR_NAVY = UITheme.PRIMARY;
+    private static final Color COLOR_TEAL = UITheme.SUCCESS;
+    private static final Color COLOR_GOLD = UITheme.ACCENT_GOLD;
     private static final Color COLOR_BLUE_ACCENT = new Color(36, 107, 158);
-    private static final Color COLOR_DANGER = new Color(180, 45, 45);
-    private static final Color BG_SOFT = new Color(244, 247, 250);
+    private static final Color COLOR_DANGER = UITheme.DANGER;
+    private static final Color BG_SOFT = UITheme.BG_MAIN;
     private static final Color BG_FORM = new Color(248, 251, 253);
-    private static final Color BORDER_SOFT = new Color(220, 228, 236);
+    private static final Color BORDER_SOFT = UITheme.BORDER_SOFT;
     private static final Color TEXT_DARK = new Color(22, 36, 52);
 
     private static final String SUB_PRODUK = "SUB_PRODUK";
@@ -93,11 +95,36 @@ public class MasterDataPanel extends JPanel {
     }
 
     private JButton buatTombolSubTab(String key, String label, Color warnaAktif) {
-        JButton btn = new JButton(label);
+        final boolean[] isActive = {false};
+
+        JButton btn = new JButton(label) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                int w = getWidth();
+                int h = getHeight();
+                int arc = 10;
+
+                if (isActive[0]) {
+                    g2.setColor(warnaAktif);
+                    g2.fillRoundRect(0, 0, w, h, arc, arc);
+                } else {
+                    g2.setColor(Color.WHITE);
+                    g2.fillRoundRect(0, 0, w, h, arc, arc);
+                }
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+
+        btn.putClientProperty("activeFlag", isActive);
+        btn.setContentAreaFilled(false);
+        btn.setOpaque(false);
         btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btn.setFocusPainted(false);
+        btn.setBorderPainted(false);
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.setBorder(new EmptyBorder(9, 16, 9, 16));
         btn.addActionListener(e -> pilihSubTab(key));
         subTabButtons.put(key, btn);
         setTampilanSubTab(btn, warnaAktif, false);
@@ -105,20 +132,61 @@ public class MasterDataPanel extends JPanel {
     }
 
     private void setTampilanSubTab(JButton btn, Color warnaTema, boolean aktif) {
+        Object prop = btn.getClientProperty("activeFlag");
+        if (prop instanceof boolean[]) {
+            ((boolean[]) prop)[0] = aktif;
+        }
+
         if (aktif) {
-            btn.setBackground(warnaTema);
             btn.setForeground(Color.WHITE);
             btn.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(warnaTema.darker(), 1),
-                    new EmptyBorder(8, 15, 8, 15)
+                    new RoundedLineBorder(warnaTema.darker(), 2, 10),
+                    new EmptyBorder(8, 16, 8, 16)
             ));
         } else {
-            btn.setBackground(Color.WHITE);
             btn.setForeground(warnaTema);
             btn.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(warnaTema, 1),
-                    new EmptyBorder(8, 15, 8, 15)
+                    new RoundedLineBorder(warnaTema, 2, 10),
+                    new EmptyBorder(8, 16, 8, 16)
             ));
+        }
+        btn.setBorderPainted(true);
+        btn.repaint();
+    }
+
+    private static class RoundedLineBorder extends AbstractBorder {
+        private final Color color;
+        private final int thickness;
+        private final int radius;
+
+        RoundedLineBorder(Color color, int thickness, int radius) {
+            this.color = color;
+            this.thickness = thickness;
+            this.radius = radius;
+        }
+
+        @Override
+        public void paintBorder(Component c, Graphics g, int x, int y, int width, int height) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(color);
+            g2.setStroke(new BasicStroke(thickness));
+            int half = thickness / 2;
+            g2.drawRoundRect(x + half, y + half, width - thickness, height - thickness, radius, radius);
+            g2.dispose();
+        }
+
+        @Override
+        public Insets getBorderInsets(Component c) {
+            int pad = thickness + 2;
+            return new Insets(pad, pad, pad, pad);
+        }
+
+        @Override
+        public Insets getBorderInsets(Component c, Insets insets) {
+            int pad = thickness + 2;
+            insets.set(pad, pad, pad, pad);
+            return insets;
         }
     }
 
@@ -132,11 +200,15 @@ public class MasterDataPanel extends JPanel {
     }
 
     private void gayaTombol(JButton btn, Color warna) {
-        btn.setBackground(warna);
-        btn.setForeground(Color.WHITE);
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btn.setFocusPainted(false);
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        gayaTombol(btn, warna, null);
+    }
+
+    private void gayaTombol(JButton btn, Color warna, Icon icon) {
+        UITheme.styleButton(btn, warna, icon);
+    }
+
+    private Icon ikon(UITheme.ActionIconType type) {
+        return UITheme.createActionIcon(type);
     }
 
     public void muatSemuaData() {
@@ -164,10 +236,10 @@ public class MasterDataPanel extends JPanel {
 
         JTextField txtId = new JTextField();
         JTextField txtKode = new JTextField(10);
-        JTextField txtNama = new JTextField(16);
-        JTextField txtSatuan = new JTextField(8);
-        JTextField txtVol = new JTextField(8);
-        JTextField txtCari = new JTextField(14);
+        JTextField txtNama = new JTextField(18);
+        JTextField txtSatuan = new JTextField(9);
+        JTextField txtVol = new JTextField(9);
+        JTextField txtCari = new JTextField(16);
         JComboBox<String> cmbUrut = new JComboBox<>(new String[]{"id", "kode", "nama", "volume_bulanan"});
 
         refreshProduk = () -> {
@@ -196,21 +268,21 @@ public class MasterDataPanel extends JPanel {
             }
         });
 
-        JPanel form = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
-        form.setBackground(BG_FORM);
-        form.add(new JLabel("Kode:")); form.add(txtKode);
-        form.add(new JLabel("Nama:")); form.add(txtNama);
-        form.add(new JLabel("Satuan:")); form.add(txtSatuan);
-        form.add(new JLabel("Vol/Bln:")); form.add(txtVol);
+        JPanel formFields = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        formFields.setOpaque(false);
+        formFields.add(new JLabel("Kode:")); formFields.add(txtKode);
+        formFields.add(new JLabel("Nama:")); formFields.add(txtNama);
+        formFields.add(new JLabel("Satuan:")); formFields.add(txtSatuan);
+        formFields.add(new JLabel("Vol/Bln:")); formFields.add(txtVol);
 
         JButton btnSimpan = new JButton("Simpan Baru");
         JButton btnUpdate = new JButton("Update");
         JButton btnHapus = new JButton("Hapus");
         JButton btnReset = new JButton("Reset");
-        gayaTombol(btnSimpan, COLOR_NAVY);
-        gayaTombol(btnUpdate, COLOR_TEAL);
-        gayaTombol(btnHapus, COLOR_DANGER);
-        gayaTombol(btnReset, new Color(100, 116, 132));
+        gayaTombol(btnSimpan, COLOR_NAVY, ikon(UITheme.ActionIconType.ADD));
+        gayaTombol(btnUpdate, COLOR_TEAL, ikon(UITheme.ActionIconType.UPDATE));
+        gayaTombol(btnHapus, COLOR_DANGER, ikon(UITheme.ActionIconType.DELETE));
+        gayaTombol(btnReset, new Color(100, 116, 132), ikon(UITheme.ActionIconType.RESET));
 
         btnSimpan.addActionListener(e -> {
             try {
@@ -256,12 +328,23 @@ public class MasterDataPanel extends JPanel {
             table.clearSelection();
         });
 
-        form.add(btnSimpan); form.add(btnUpdate); form.add(btnHapus); form.add(btnReset);
+        JPanel actionBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        actionBar.setOpaque(false);
+        actionBar.add(btnSimpan);
+        actionBar.add(btnUpdate);
+        actionBar.add(btnHapus);
+        actionBar.add(btnReset);
+
+        JPanel form = new JPanel(new BorderLayout(0, 2));
+        form.setBackground(BG_FORM);
+        form.setBorder(new EmptyBorder(4, 4, 4, 4));
+        form.add(formFields, BorderLayout.NORTH);
+        form.add(actionBar, BorderLayout.CENTER);
 
         JPanel filterBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         filterBar.setOpaque(false);
         JButton btnCari = new JButton("Cari / Refresh");
-        gayaTombol(btnCari, COLOR_NAVY);
+        gayaTombol(btnCari, COLOR_NAVY, ikon(UITheme.ActionIconType.SEARCH));
         btnCari.addActionListener(e -> refreshProduk.run());
         cmbUrut.addActionListener(e -> refreshProduk.run());
         filterBar.add(new JLabel("Urutkan:")); filterBar.add(cmbUrut);
@@ -295,10 +378,10 @@ public class MasterDataPanel extends JPanel {
         JTable table = new JTable(model);
 
         JTextField txtId = new JTextField();
-        JTextField txtKode = new JTextField(10);
-        JTextField txtNama = new JTextField(16);
-        JTextField txtSatuan = new JTextField(8);
-        JTextField txtHarga = new JTextField(10);
+        JTextField txtKode = new JTextField(9);
+        JTextField txtNama = new JTextField(15);
+        JTextField txtSatuan = new JTextField(7);
+        JTextField txtHarga = new JTextField(9);
         JTextField txtCari = new JTextField(14);
 
         refreshBahan = () -> {
@@ -325,17 +408,19 @@ public class MasterDataPanel extends JPanel {
             }
         });
 
-        JPanel form = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
-        form.setBackground(BG_FORM);
-        form.add(new JLabel("Kode:")); form.add(txtKode);
-        form.add(new JLabel("Nama:")); form.add(txtNama);
-        form.add(new JLabel("Satuan:")); form.add(txtSatuan);
-        form.add(new JLabel("Harga:")); form.add(txtHarga);
+        JPanel formFields = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        formFields.setOpaque(false);
+        formFields.add(new JLabel("Kode:")); formFields.add(txtKode);
+        formFields.add(new JLabel("Nama:")); formFields.add(txtNama);
+        formFields.add(new JLabel("Satuan:")); formFields.add(txtSatuan);
+        formFields.add(new JLabel("Harga:")); formFields.add(txtHarga);
 
         JButton btnSimpan = new JButton("Simpan Baru");
         JButton btnHapus = new JButton("Hapus");
-        gayaTombol(btnSimpan, COLOR_TEAL);
-        gayaTombol(btnHapus, COLOR_DANGER);
+        JButton btnCari = new JButton("Cari");
+        gayaTombol(btnSimpan, COLOR_TEAL, ikon(UITheme.ActionIconType.ADD));
+        gayaTombol(btnHapus, COLOR_DANGER, ikon(UITheme.ActionIconType.DELETE));
+        gayaTombol(btnCari, COLOR_NAVY, ikon(UITheme.ActionIconType.SEARCH));
 
         btnSimpan.addActionListener(e -> {
             try {
@@ -366,11 +451,21 @@ public class MasterDataPanel extends JPanel {
             }
         });
 
-        JButton btnCari = new JButton("Cari");
-        gayaTombol(btnCari, COLOR_NAVY);
         btnCari.addActionListener(e -> refreshBahan.run());
-        form.add(btnSimpan); form.add(btnHapus);
-        form.add(new JLabel(" | Cari:")); form.add(txtCari); form.add(btnCari);
+
+        JPanel actionBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        actionBar.setOpaque(false);
+        actionBar.add(btnSimpan);
+        actionBar.add(btnHapus);
+        actionBar.add(new JLabel(" | Cari:"));
+        actionBar.add(txtCari);
+        actionBar.add(btnCari);
+
+        JPanel form = new JPanel(new BorderLayout(0, 2));
+        form.setBackground(BG_FORM);
+        form.setBorder(new EmptyBorder(4, 4, 4, 4));
+        form.add(formFields, BorderLayout.NORTH);
+        form.add(actionBar, BorderLayout.CENTER);
 
         panel.add(form, BorderLayout.NORTH);
         panel.add(new JScrollPane(table), BorderLayout.CENTER);
@@ -415,17 +510,17 @@ public class MasterDataPanel extends JPanel {
             if (row >= 0) txtId.setText(model.getValueAt(row, 0).toString());
         });
 
-        JPanel form = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
-        form.setBackground(BG_FORM);
-        form.add(new JLabel("Nama:")); form.add(txtNama);
-        form.add(new JLabel("Posisi:")); form.add(txtPosisi);
-        form.add(new JLabel("Jenis:")); form.add(cmbJenis);
-        form.add(new JLabel("Upah/Bln:")); form.add(txtUpah);
+        JPanel formFields = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        formFields.setOpaque(false);
+        formFields.add(new JLabel("Nama:")); formFields.add(txtNama);
+        formFields.add(new JLabel("Posisi:")); formFields.add(txtPosisi);
+        formFields.add(new JLabel("Jenis:")); formFields.add(cmbJenis);
+        formFields.add(new JLabel("Upah/Bln:")); formFields.add(txtUpah);
 
         JButton btnSimpan = new JButton("Simpan Baru");
         JButton btnHapus = new JButton("Hapus");
-        gayaTombol(btnSimpan, COLOR_GOLD);
-        gayaTombol(btnHapus, COLOR_DANGER);
+        gayaTombol(btnSimpan, COLOR_GOLD, ikon(UITheme.ActionIconType.ADD));
+        gayaTombol(btnHapus, COLOR_DANGER, ikon(UITheme.ActionIconType.DELETE));
 
         btnSimpan.addActionListener(e -> {
             try {
@@ -456,7 +551,17 @@ public class MasterDataPanel extends JPanel {
             }
         });
 
-        form.add(btnSimpan); form.add(btnHapus);
+        JPanel actionBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        actionBar.setOpaque(false);
+        actionBar.add(btnSimpan);
+        actionBar.add(btnHapus);
+
+        JPanel form = new JPanel(new BorderLayout(0, 2));
+        form.setBackground(BG_FORM);
+        form.setBorder(new EmptyBorder(4, 4, 4, 4));
+        form.add(formFields, BorderLayout.NORTH);
+        form.add(actionBar, BorderLayout.CENTER);
+
         panel.add(form, BorderLayout.NORTH);
         panel.add(new JScrollPane(table), BorderLayout.CENTER);
         return panel;
@@ -499,16 +604,16 @@ public class MasterDataPanel extends JPanel {
             if (row >= 0) txtId.setText(model.getValueAt(row, 0).toString());
         });
 
-        JPanel form = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
-        form.setBackground(BG_FORM);
-        form.add(new JLabel("Nama:")); form.add(txtNama);
-        form.add(new JLabel("Jenis:")); form.add(cmbJenis);
-        form.add(new JLabel("Keterangan:")); form.add(txtKet);
+        JPanel formFields = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        formFields.setOpaque(false);
+        formFields.add(new JLabel("Nama:")); formFields.add(txtNama);
+        formFields.add(new JLabel("Jenis:")); formFields.add(cmbJenis);
+        formFields.add(new JLabel("Keterangan:")); formFields.add(txtKet);
 
         JButton btnSimpan = new JButton("Simpan Baru");
         JButton btnHapus = new JButton("Hapus");
-        gayaTombol(btnSimpan, COLOR_BLUE_ACCENT);
-        gayaTombol(btnHapus, COLOR_DANGER);
+        gayaTombol(btnSimpan, COLOR_BLUE_ACCENT, ikon(UITheme.ActionIconType.ADD));
+        gayaTombol(btnHapus, COLOR_DANGER, ikon(UITheme.ActionIconType.DELETE));
 
         btnSimpan.addActionListener(e -> {
             try {
@@ -538,11 +643,19 @@ public class MasterDataPanel extends JPanel {
             }
         });
 
-        form.add(btnSimpan); form.add(btnHapus);
+        JPanel actionBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        actionBar.setOpaque(false);
+        actionBar.add(btnSimpan);
+        actionBar.add(btnHapus);
+
+        JPanel form = new JPanel(new BorderLayout(0, 2));
+        form.setBackground(BG_FORM);
+        form.setBorder(new EmptyBorder(4, 4, 4, 4));
+        form.add(formFields, BorderLayout.NORTH);
+        form.add(actionBar, BorderLayout.CENTER);
+
         panel.add(form, BorderLayout.NORTH);
         panel.add(new JScrollPane(table), BorderLayout.CENTER);
         return panel;
     }
 }
-
-
