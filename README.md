@@ -7,10 +7,10 @@ Dosen pengampu: Drs. Denny Kurniadi, M.Kom.
 ## Anggota
 | Nama | NIM | Peran |
 | --- | --- | --- |
-| Najla Mutiara Thamrin | 25343024 | (isi) |
-| (isi) | (isi) | (isi) |
+| Najla Mutiara Thamrin | 25343024 | A |
+| Hanifa Salsabila | 25343012 | B |
 
-> STATUS: DRAFT - sebagian besar folder masih berisi panduan (README.md) tentang apa yang harus diisi.
+> STATUS: FINAL
 
 ## Ringkasan
 Aplikasi desktop Java Swing untuk menghitung HPP, margin, dan titik impas (BEP),
@@ -37,5 +37,5 @@ Folder bernomor mengikuti struktur pengumpulan UAS (01-05), sehingga ZIP akhir c
 | docs | Catatan desain, diagram (UML, ERD, flowchart), catatan penggunaan AI |
 
 ## Aturan repo
-gunakan branch *wip* sebagai lokasi kerja, jangan push langsung di branch *main*.
+gunakan branch *wip* sebagai lokasi kerja/ buat branch khusus, jangan push langsung di branch *main*.
 Panduan kerja tim ada di `docs/PEMBAGIAN_TUGAS.md`.
