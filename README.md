@@ -34,8 +34,7 @@ Folder bernomor mengikuti struktur pengumpulan UAS (01-05), sehingga ZIP akhir c
 | 03_Laporan | Laporan_Project.docx dan .pdf |
 | 04_Presentasi | Presentasi_UAS.pptx |
 | 05_DataPengujian | Data_Import.xlsx, Hasil_Export.xlsx, Hasil_Pengujian.pdf |
-| docs | Catatan desain, diagram (UML, ERD, flowchart), catatan penggunaan AI |
 
 ## Aturan repo
-gunakan branch *wip* sebagai lokasi kerja/ buat branch khusus, jangan push langsung di branch *main*.
+gunakan branch *wip* sebagai lokasi kerja, jangan push langsung di branch *main*.
 Panduan kerja tim ada di `docs/PEMBAGIAN_TUGAS.md`.
